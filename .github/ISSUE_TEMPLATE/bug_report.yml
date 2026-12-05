@@ -1,0 +1,70 @@
+name: Bug report
+description: A game or app misbehaves with one of these drivers.
+labels: [bug]
+body:
+  - type: dropdown
+    id: package
+    attributes:
+      label: Package
+      options:
+        - turnip-a735-26.2
+        - turnip-a735-27
+        - turnip-a735-27 DroidDeck bundle
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Driver version
+      placeholder: v5
+    validations:
+      required: true
+  - type: input
+    id: app
+    attributes:
+      label: App and its version
+      placeholder: Eden, GameNative, Peanuts Native or DroidDeck, with the version from its About screen
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and Android version
+      placeholder: Retroid Pocket G2, Android 14
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you expected, what happens instead, and when (at start, in a menu, after some minutes...).
+    validations:
+      required: true
+  - type: dropdown
+    id: other-drivers
+    attributes:
+      label: With other drivers
+      options:
+        - Not tried
+        - Same with the system driver (Qualcomm)
+        - Same with another Turnip build
+        - Works with the system driver
+        - Works with another Turnip build
+      multiple: true
+  - type: input
+    id: switches
+    attributes:
+      label: Switches and settings
+      description: Environment variables or debug.mesa.* properties you set, and app settings that matter (resolution, accuracy...).
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: "If you can: `adb logcat -s TU` while it happens; for Eden also Android/data/dev.eden.eden_emulator/files/log/eden_log.txt."
+      render: text
