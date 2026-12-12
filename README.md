@@ -19,14 +19,27 @@ processor. These builds work around them:
 - **Command stream workarounds.** The A735's command processor faulted while reading long draw
   command buffers (IB2s) and the second 4 KiB page of command buffers. Long IB2s are cut every 256
   dwords and that page stays unused. Command buffers also go below 4 GB of GPU address space,
-  which upstream intends for a known firmware bug but does not achieve on KGSL; with that in
-  place, the faults stopped even without the other two workarounds.
+  which upstream intends for a known firmware bug but did not achieve on KGSL before Mesa 27's
+  own fix (from v8 the 27 package uses upstream's); with that in place, the faults stopped even
+  without the other two workarounds.
 - **Zero-timeout polls** (26.2 only; Mesa 27 has upstream's fix). KGSL takes a zero timeout as
   "wait forever", so a poll could block. A poll reads the GPU's progress instead.
 - **Garbled varyings** (26.2 only; Mesa 27 has it). Upstream's fix for wrong rendering on the A7xx
   gen1 and gen2 GPUs, the A735 among them (Devil May Cry 5, for one).
 - **Switches as Android properties.** Every switch can also be set as a `debug.mesa.*` property
   with adb (see [Switches](#switches)).
+- **Patches from [rpg2-turnip](https://github.com/Drakfix/rpg2-turnip)** (27 only, from v8):
+  no more `CP: AHB bus error` flood in the kernel log (render-backend registers are written by
+  one pipe only); window buffers allocated UBWC-compressed, as Qualcomm's driver does, so the
+  display can show them without an extra composition pass; rendering without tile memory
+  (sysmem) preferred on the A735; and two fixes for block artifacts (no UBWC for 8-bit integer
+  images, a cache flush on execution-only barriers). The 27 package is also built with Android 16
+  as its platform version, so Mesa no longer hides extensions such as `VK_KHR_maintenance5` and
+  `6`, and for the G2's Cortex-A720 CPU cores.
+- **Newer Snapdragons** (from v8): the Adreno 825 (Snapdragon 8s Gen 4) is recognized, renders
+  without tile memory by default, and leaves command buffers where KGSL puts them; window buffers
+  of newer Qualcomm graphics allocators (Android 17) are read correctly. Less tested than on the
+  A735.
 
 The workarounds are on by default and each can be turned off. On other Adreno GPUs that Mesa
 supports, the driver should behave like upstream Turnip with these workarounds on (untested).
@@ -36,7 +49,7 @@ supports, the driver should behave like upstream Turnip with these workarounds o
 | File | Mesa | For |
 |---|---|---|
 | `turnip-a735-26.2-v<N>.zip` | 26.2.x, a stable release | Eden, GameNative, Peanuts Native: the safer choice |
-| `turnip-a735-27-v<N>.zip` | main, 27.0.0-devel | Eden, GameNative, Peanuts Native: newer Turnip, less tested; two extra switches |
+| `turnip-a735-27-v<N>.zip` | main, 27.0.0-devel | Eden, GameNative, Peanuts Native: newer Turnip with the rpg2-turnip patches, tested less widely; extra switches |
 | `turnip-a735-27-v<N>-droiddeck.zip` | main, 27.0.0-devel | DroidDeck: the 27 driver for Android and the same Mesa built for DroidDeck's Linux runtime |
 
 Each package is a zip with `meta.json` and `libvulkan_freedreno.so`. It needs Android 13 or newer.
@@ -62,10 +75,13 @@ driver through a closed shim; Display Server X11 is the plain path. To update, e
 old version in Driver Manager (its containers go back to the default driver) or import the new one
 next to it.
 
-**Peanuts Native.** Settings > GPU driver > From a file > Pick a zip file, then pick the 26.2 or
-the 27 zip. It is installed and chosen as the app default, which every game uses unless it has a
-driver of its own. For one game only: the game's page > Performance > GPU driver, where the same
-Pick a zip file installs a driver for that game. A change applies from the game's next start.
+**Peanuts Native.** Settings > Graphics > GPU driver > From a file > Pick a zip file, then pick
+the 26.2 or the 27 zip (a zip copied into `Android/data/dev.nxnative.android.peanuts/files/gpu_drivers/`
+is listed there with an Install button). It is installed and chosen as the app default, which
+every game uses unless it has a driver of its own. For one game only: the game's page >
+Performance > GPU driver, where the same Pick a zip file installs a driver for that game. A
+change applies from the game's next start; the first start with a new driver prepares the game's
+shaders again, which takes a few minutes.
 Peanuts Native unpacks a driver zip without its folders, so the DroidDeck bundle does not fit it.
 The app has requirements of its own, such as the amount of RAM: see
 [What you need](https://github.com/igawa6/peanuts-native#what-you-need) in its README.
@@ -101,9 +117,15 @@ Each switch below is an environment variable, and so is Mesa's own `TU_DEBUG`. T
 | `TU_KGSL_RECOVER=0` | on | Turns off the move to a new GPU context after faults |
 | `TU_IB2_SPLIT=0` | on (256) | Keeps long draw IB2s whole; `=<dwords>` sets another size |
 | `TU_PAGE1_SKIP=0` | on | Command buffers use their second page again |
-| `TU_IB_LOW4G=0` | on | Command buffers may go anywhere in GPU memory |
+| `TU_IB_LOW4G=0` | on | Command buffers may go anywhere in GPU memory (off on the Adreno 8xx unless `=1`) |
 | `TU_KGSL_PWR_MAX=1` | off | Holds the GPU at its top clock: more heat and battery (27 only) |
 | `TU_DESCRIPTOR_BUFFER=0` | on | Hides `VK_EXT_descriptor_buffer`, to check whether a game's problem in Eden comes from it (27 only) |
+| `TU_RB_BR_ONLY=0` | on | Both pipes write the render-backend registers again, as upstream; the AHB bus errors come back (27 only) |
+| `MESA_ANDROID_UBWC_SWAPCHAIN=0` | on | Linear window buffers, as upstream (27 only) |
+| `TU_AUTOTUNE_ALGO=bandwidth` | `prefer_sysmem` on the A735 (27) | Mesa's own: upstream's choice between tile memory and sysmem rendering |
+| `TU_UBWC_INT8=1` | on | 8-bit integer images get UBWC again (27 only) |
+| `TU_EXEC_BARRIER_FLUSH=0` | on | No cache flush on execution-only barriers, as upstream (27 only) |
+| `TU_A8XX_GMEM=1` | off | Adreno 8xx: lets the driver use tile memory again |
 | `TU_DEBUG=sysmem` | off | Mesa's own: renders without the GPU's tile memory (GMEM) |
 
 Every switch can also be set as an Android property with adb. The property name is
