@@ -19,16 +19,15 @@ processor. These builds work around them:
 - **Command stream workarounds.** The A735's command processor faulted while reading long draw
   command buffers (IB2s) and the second 4 KiB page of command buffers. Long IB2s are cut every 256
   dwords and that page stays unused. Command buffers also go below 4 GB of GPU address space,
-  which upstream intends for a known firmware bug but did not achieve on KGSL before Mesa 27's
-  own fix (from v8 the 27 package uses upstream's); with that in place, the faults stopped even
-  without the other two workarounds.
+  which upstream intends for a known firmware bug but does not achieve on KGSL; with that in
+  place, the faults stopped even without the other two workarounds.
 - **Zero-timeout polls** (26.2 only; Mesa 27 has upstream's fix). KGSL takes a zero timeout as
   "wait forever", so a poll could block. A poll reads the GPU's progress instead.
 - **Garbled varyings** (26.2 only; Mesa 27 has it). Upstream's fix for wrong rendering on the A7xx
   gen1 and gen2 GPUs, the A735 among them (Devil May Cry 5, for one).
 - **Switches as Android properties.** Every switch can also be set as a `debug.mesa.*` property
   with adb (see [Switches](#switches)).
-- **Patches from [rpg2-turnip](https://github.com/Drakfix/rpg2-turnip)** (27 only, from v8):
+- **Patches from [rpg2-turnip](https://github.com/Drakfix/rpg2-turnip)** (27 only, from v7):
   no more `CP: AHB bus error` flood in the kernel log (render-backend registers are written by
   one pipe only); window buffers allocated UBWC-compressed, as Qualcomm's driver does, so the
   display can show them without an extra composition pass; rendering without tile memory
@@ -36,7 +35,7 @@ processor. These builds work around them:
   images, a cache flush on execution-only barriers). The 27 package is also built with Android 16
   as its platform version, so Mesa no longer hides extensions such as `VK_KHR_maintenance5` and
   `6`, and for the G2's Cortex-A720 CPU cores.
-- **Newer Snapdragons** (from v8): the Adreno 825 (Snapdragon 8s Gen 4) is recognized, renders
+- **Newer Snapdragons** (from v7): the Adreno 825 (Snapdragon 8s Gen 4) is recognized, renders
   without tile memory by default, and leaves command buffers where KGSL puts them; window buffers
   of newer Qualcomm graphics allocators (Android 17) are read correctly. Less tested than on the
   A735.

@@ -13,7 +13,7 @@ three packages:
 The patches are under the MIT license, Copyright (c) 2026 revvv991 (see [LICENSE](LICENSE)),
 except the rpg2-turnip patches below.
 
-## rpg2-turnip patches: MIT (27 and the DroidDeck bundle, from v8)
+## rpg2-turnip patches: MIT (27 and the DroidDeck bundle, from v7)
 
 Five patches of [rpg2-turnip](https://github.com/Drakfix/rpg2-turnip) (commit `e12cc799e87e`)
 are applied unchanged to the 27 series:

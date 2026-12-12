@@ -1,19 +1,17 @@
 # Changelog
 
-## v8 (2026-12-12)
+## v7 (2026-12-13)
 
-Three packages, as in v5:
+Replaces v8, which is withdrawn (see below): everything v8 brought, with the 27 package back on
+the Mesa of v5. Three packages, as in v5:
 
-- `turnip-a735-26.2-v8.zip`: Mesa 26.2.6 (`8e87a503eb`), Vulkan 1.4.354.
-- `turnip-a735-27-v8.zip`: Mesa main of 2026-12-12, 27.0.0-devel (`34f66dd5a0`), Vulkan 1.4.370.
-- `turnip-a735-27-v8-droiddeck.zip`: the 27 driver for Android, and the same Mesa built for
+- `turnip-a735-26.2-v7.zip`: Mesa 26.2.6 (`8e87a503eb`), Vulkan 1.4.354.
+- `turnip-a735-27-v7.zip`: Mesa main of 2026-11-03, 27.0.0-devel (`98a55f454d`), Vulkan 1.4.367.
+- `turnip-a735-27-v7-droiddeck.zip`: the 27 driver for Android, and the same Mesa built for
   DroidDeck's Linux runtime.
 
 New in the 27 package:
 
-- Mesa main moves from 2026-11-03 to 2026-12-12. Upstream now places command buffers below 4 GB
-  on KGSL itself; `TU_IB_LOW4G` still turns that off, and with no room there a buffer goes where
-  KGSL puts it instead of failing.
 - Five patches of [rpg2-turnip](https://github.com/Drakfix/rpg2-turnip), on by default: no
   `CP: AHB bus error` flood in the kernel log (`TU_RB_BR_ONLY`), UBWC window buffers
   (`MESA_ANDROID_UBWC_SWAPCHAIN`), sysmem rendering preferred on the A735 (`TU_AUTOTUNE_ALGO`), no
@@ -21,9 +19,8 @@ New in the 27 package:
   (`TU_EXEC_BARRIER_FLUSH`).
 - Built with Android 16 as its platform version (extensions such as `VK_KHR_maintenance5` and
   `6` no longer hidden) and for the Cortex-A720 cores without SVE.
-- Measured in Zelda: Tears of the Kingdom on Peanuts Native, same scene: about 5% less GPU time a
-  frame than the same patches on the previous Mesa, the same picture, and no AHB bus errors
-  (v5 had about 900 a second).
+- Measured in Zelda: Tears of the Kingdom on Peanuts Native, same scene: the same picture and
+  speed as v5, and no AHB bus errors (v5 had about 900 a second).
 
 In both packages:
 
@@ -32,7 +29,14 @@ In both packages:
   where KGSL puts them (`TU_IB_LOW4G=1` asks for the 4 GB rule).
 - Window buffers of newer Qualcomm graphics allocators (Android 17) are read correctly.
 
-v6 and v7 were not public.
+v6 was not public.
+
+## v8 (2026-12-12, withdrawn)
+
+Published for a day, then withdrawn: if you installed it, move to v7. Its 27 package was on Mesa
+main of 2026-12-12 (`34f66dd5a0`). It took about 5% less GPU time a frame, but games flickered
+and drew wrong shadows at random, with the rpg2-turnip patches and without them. The 26.2
+package of v8 is the same driver as v7's 26.2.
 
 ## v5 (2026-11-04)
 
